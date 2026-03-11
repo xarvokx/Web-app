@@ -1,0 +1,1006 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no"/>
+<title>UC Earning</title>
+<script src="https://telegram.org/js/telegram-web-app.js"></script>
+<style>
+:root{
+  --bg:#0f0c1a;
+  --card:#1a1630;
+  --card2:#231e3d;
+  --accent:#7c3aed;
+  --accent2:#a855f7;
+  --gold:#f59e0b;
+  --gold2:#fbbf24;
+  --green:#10b981;
+  --red:#ef4444;
+  --text:#f1f0ff;
+  --muted:#8b85a1;
+  --radius:16px;
+  --shadow:0 8px 32px rgba(124,58,237,.25);
+}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+body{
+  font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;
+  background:var(--bg);color:var(--text);
+  min-height:100vh;overflow-x:hidden;
+}
+/* ── HEADER ── */
+.header{
+  background:linear-gradient(135deg,var(--accent),var(--accent2));
+  padding:20px 20px 24px;
+  position:relative;overflow:hidden;
+}
+.header::after{
+  content:'';position:absolute;right:-40px;top:-40px;
+  width:160px;height:160px;border-radius:50%;
+  background:rgba(255,255,255,.08);
+}
+.header-top{display:flex;align-items:center;justify-content:space-between}
+.avatar{
+  width:44px;height:44px;border-radius:50%;
+  background:rgba(255,255,255,.2);
+  display:flex;align-items:center;justify-content:center;
+  font-size:20px;font-weight:700;
+}
+.header-name{font-size:16px;font-weight:700}
+.header-sub{font-size:12px;opacity:.8;margin-top:2px}
+.balance-card{
+  margin-top:16px;
+  background:rgba(255,255,255,.12);
+  border-radius:var(--radius);padding:16px;
+  display:flex;align-items:center;gap:12px;
+}
+.balance-icon{font-size:28px}
+.balance-label{font-size:12px;opacity:.8}
+.balance-value{font-size:28px;font-weight:800;letter-spacing:-.5px}
+.balance-uc{font-size:14px;opacity:.8;margin-left:4px}
+
+/* ── NAV ── */
+.nav{
+  display:flex;background:var(--card);
+  border-bottom:1px solid rgba(255,255,255,.06);
+  overflow-x:auto;scrollbar-width:none;
+}
+.nav::-webkit-scrollbar{display:none}
+.nav-btn{
+  flex:1;min-width:72px;padding:12px 8px;
+  border:none;background:transparent;color:var(--muted);
+  font-size:11px;font-weight:600;cursor:pointer;
+  display:flex;flex-direction:column;align-items:center;gap:4px;
+  transition:all .2s;white-space:nowrap;
+  border-bottom:2px solid transparent;
+}
+.nav-btn span{font-size:20px}
+.nav-btn.active{color:var(--accent2);border-bottom-color:var(--accent2)}
+
+/* ── PAGES ── */
+.page{display:none;padding:16px;animation:fadeIn .2s}
+.page.active{display:block}
+@keyframes fadeIn{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+
+/* ── CARDS ── */
+.card{
+  background:var(--card);border-radius:var(--radius);
+  padding:16px;margin-bottom:12px;
+  border:1px solid rgba(255,255,255,.06);
+}
+.card-title{
+  font-size:13px;font-weight:700;color:var(--muted);
+  text-transform:uppercase;letter-spacing:.8px;margin-bottom:12px;
+}
+.section-title{
+  font-size:18px;font-weight:800;margin-bottom:16px;
+}
+
+/* ── GAMES GRID ── */
+.games-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.game-card{
+  background:var(--card2);border-radius:var(--radius);
+  padding:20px 12px;text-align:center;cursor:pointer;
+  border:1px solid rgba(255,255,255,.08);
+  transition:transform .15s,box-shadow .15s;
+}
+.game-card:active{transform:scale(.96)}
+.game-card .icon{font-size:40px;margin-bottom:8px}
+.game-card .name{font-size:13px;font-weight:700}
+.game-card .desc{font-size:11px;color:var(--muted);margin-top:4px}
+.game-card .reward{
+  margin-top:8px;font-size:12px;font-weight:700;
+  color:var(--gold);background:rgba(245,158,11,.12);
+  border-radius:20px;padding:3px 10px;display:inline-block;
+}
+
+/* ── BARABAN ── */
+.slot-machine{text-align:center;padding:8px 0}
+.slot-reels{
+  display:flex;justify-content:center;gap:8px;
+  margin:20px 0;
+}
+.reel{
+  width:72px;height:90px;border-radius:14px;
+  background:var(--card2);border:2px solid rgba(255,255,255,.1);
+  display:flex;align-items:center;justify-content:center;
+  font-size:40px;overflow:hidden;position:relative;
+  transition:border-color .3s;
+}
+.reel.spinning{border-color:var(--accent)}
+.reel.win{border-color:var(--gold);box-shadow:0 0 16px rgba(245,158,11,.4)}
+.reel-inner{transition:transform .3s}
+.slot-result{
+  min-height:44px;display:flex;align-items:center;justify-content:center;
+  font-size:16px;font-weight:700;
+}
+.spin-btn{
+  width:100%;padding:16px;border-radius:var(--radius);
+  background:linear-gradient(135deg,var(--accent),var(--accent2));
+  border:none;color:#fff;font-size:17px;font-weight:800;
+  cursor:pointer;transition:opacity .2s;box-shadow:var(--shadow);
+}
+.spin-btn:disabled{opacity:.5;cursor:not-allowed}
+.spin-cost{font-size:12px;opacity:.7;margin-top:6px}
+
+.paytable{
+  display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:12px;
+}
+.pay-row{
+  background:var(--card2);border-radius:10px;padding:10px;
+  display:flex;align-items:center;gap:8px;
+}
+.pay-icons{font-size:16px;white-space:nowrap}
+.pay-amount{font-size:12px;font-weight:700;color:var(--gold);margin-left:auto}
+
+/* ── SANDIQ ── */
+.chest-area{text-align:center;padding:12px 0}
+.chest-img{
+  font-size:96px;cursor:pointer;
+  transition:transform .15s;display:inline-block;
+  filter:drop-shadow(0 8px 24px rgba(245,158,11,.3));
+}
+.chest-img:active{transform:scale(.92)}
+.chest-open{animation:chestPop .4s}
+@keyframes chestPop{
+  0%{transform:scale(1)}
+  30%{transform:scale(1.2) rotate(-5deg)}
+  60%{transform:scale(.95) rotate(3deg)}
+  100%{transform:scale(1)}
+}
+.chest-info{
+  background:var(--card2);border-radius:var(--radius);
+  padding:14px;margin-top:16px;
+}
+.chest-timer{
+  font-size:28px;font-weight:800;color:var(--gold);
+  text-align:center;margin:8px 0;
+}
+.chest-desc{font-size:13px;color:var(--muted);text-align:center}
+.progress-bar{
+  height:8px;border-radius:4px;background:rgba(255,255,255,.1);
+  margin-top:8px;overflow:hidden;
+}
+.progress-fill{
+  height:100%;border-radius:4px;
+  background:linear-gradient(90deg,var(--accent),var(--accent2));
+  transition:width .3s;
+}
+
+/* ── UC TOP ── */
+.uctop-game{text-align:center;padding:8px 0}
+.uctop-number{
+  font-size:80px;font-weight:900;
+  background:linear-gradient(135deg,var(--gold),var(--gold2));
+  -webkit-background-clip:text;-webkit-text-fill-color:transparent;
+  background-clip:text;
+  margin:12px 0;line-height:1;
+}
+.uctop-range{
+  display:flex;justify-content:space-between;
+  font-size:11px;color:var(--muted);margin-bottom:8px;
+}
+.uctop-slider{
+  width:100%;appearance:none;height:6px;border-radius:3px;
+  background:linear-gradient(90deg,var(--accent) var(--pct,50%),rgba(255,255,255,.1) var(--pct,50%));
+  outline:none;margin:8px 0;cursor:pointer;
+}
+.uctop-slider::-webkit-slider-thumb{
+  appearance:none;width:24px;height:24px;border-radius:50%;
+  background:var(--accent2);box-shadow:0 2px 8px rgba(168,85,247,.5);
+}
+.uctop-target{
+  background:var(--card2);border-radius:12px;padding:12px;
+  display:flex;align-items:center;justify-content:space-between;
+  margin:12px 0;
+}
+.uctop-target-label{font-size:13px;color:var(--muted)}
+.uctop-target-value{font-size:18px;font-weight:800;color:var(--gold)}
+.uctop-guess-btns{display:flex;gap:10px;margin-top:16px}
+.guess-btn{
+  flex:1;padding:16px;border-radius:var(--radius);
+  border:none;font-size:16px;font-weight:800;cursor:pointer;
+  transition:transform .15s,opacity .2s;
+}
+.guess-btn:active{transform:scale(.96)}
+.guess-up{background:linear-gradient(135deg,#10b981,#059669);color:#fff}
+.guess-down{background:linear-gradient(135deg,#ef4444,#dc2626);color:#fff}
+.guess-btn:disabled{opacity:.5}
+.uctop-result{
+  text-align:center;padding:16px;border-radius:var(--radius);
+  font-size:16px;font-weight:700;margin-top:12px;
+  animation:fadeIn .3s;
+}
+.uctop-result.win{background:rgba(16,185,129,.15);color:var(--green)}
+.uctop-result.lose{background:rgba(239,68,68,.15);color:var(--red)}
+.streak-badge{
+  display:inline-flex;align-items:center;gap:4px;
+  background:rgba(245,158,11,.15);color:var(--gold);
+  border-radius:20px;padding:4px 12px;font-size:13px;font-weight:700;
+  margin-top:8px;
+}
+
+/* ── WITHDRAW ── */
+.withdraw-balance{
+  background:linear-gradient(135deg,var(--accent),var(--accent2));
+  border-radius:var(--radius);padding:20px;margin-bottom:16px;
+  text-align:center;box-shadow:var(--shadow);
+}
+.withdraw-balance .wbal-label{font-size:13px;opacity:.8}
+.withdraw-balance .wbal-value{font-size:36px;font-weight:900}
+.withdraw-balance .wbal-uc{font-size:16px;opacity:.8}
+.method-tabs{display:flex;gap:8px;margin-bottom:16px}
+.method-tab{
+  flex:1;padding:12px 8px;border-radius:12px;border:2px solid rgba(255,255,255,.1);
+  background:var(--card);color:var(--muted);font-size:13px;font-weight:700;
+  cursor:pointer;text-align:center;transition:all .2s;
+}
+.method-tab.active{
+  border-color:var(--accent2);color:var(--accent2);
+  background:rgba(168,85,247,.1);
+}
+.form-group{margin-bottom:14px}
+.form-label{font-size:13px;font-weight:700;color:var(--muted);margin-bottom:6px;display:block}
+.form-input{
+  width:100%;padding:14px 16px;border-radius:12px;
+  background:var(--card2);border:1.5px solid rgba(255,255,255,.1);
+  color:var(--text);font-size:15px;outline:none;
+  transition:border-color .2s;
+}
+.form-input:focus{border-color:var(--accent2)}
+.form-input::placeholder{color:var(--muted)}
+.submit-btn{
+  width:100%;padding:17px;border-radius:var(--radius);
+  background:linear-gradient(135deg,var(--accent),var(--accent2));
+  border:none;color:#fff;font-size:17px;font-weight:800;
+  cursor:pointer;transition:opacity .2s;box-shadow:var(--shadow);
+  margin-top:8px;
+}
+.submit-btn:disabled{opacity:.5;cursor:not-allowed}
+.min-info{
+  text-align:center;font-size:12px;color:var(--muted);margin-top:8px;
+}
+
+/* ── LEADERBOARD ── */
+.leader-item{
+  display:flex;align-items:center;gap:12px;
+  padding:12px 0;border-bottom:1px solid rgba(255,255,255,.05);
+}
+.leader-item:last-child{border:none}
+.leader-rank{
+  width:32px;height:32px;border-radius:50%;
+  display:flex;align-items:center;justify-content:center;
+  font-size:13px;font-weight:800;flex-shrink:0;
+}
+.rank-1{background:linear-gradient(135deg,#f59e0b,#fbbf24);color:#000}
+.rank-2{background:linear-gradient(135deg,#94a3b8,#cbd5e1);color:#000}
+.rank-3{background:linear-gradient(135deg,#d97706,#f59e0b);color:#000}
+.rank-n{background:rgba(255,255,255,.08);color:var(--muted)}
+.leader-name{flex:1;font-weight:700;font-size:14px}
+.leader-bal{font-weight:800;color:var(--gold);font-size:14px}
+
+/* ── TOAST ── */
+.toast{
+  position:fixed;top:16px;left:50%;transform:translateX(-50%) translateY(-80px);
+  background:var(--card2);border-radius:12px;padding:12px 20px;
+  font-size:14px;font-weight:700;z-index:999;
+  box-shadow:0 8px 32px rgba(0,0,0,.4);
+  transition:transform .3s;white-space:nowrap;
+  border:1px solid rgba(255,255,255,.1);
+}
+.toast.show{transform:translateX(-50%) translateY(0)}
+.toast.success{border-color:var(--green);color:var(--green)}
+.toast.error{border-color:var(--red);color:var(--red)}
+.toast.gold{border-color:var(--gold);color:var(--gold)}
+
+/* ── COIN ANIM ── */
+.coin-anim{
+  position:fixed;font-size:28px;pointer-events:none;z-index:998;
+  animation:coinFly 1s forwards;
+}
+@keyframes coinFly{
+  0%{opacity:1;transform:translateY(0) scale(1)}
+  100%{opacity:0;transform:translateY(-120px) scale(1.5)}
+}
+</style>
+</head>
+<body>
+
+<!-- HEADER -->
+<div class="header">
+  <div class="header-top">
+    <div style="display:flex;align-items:center;gap:10px">
+      <div class="avatar" id="avatarEl">U</div>
+      <div>
+        <div class="header-name" id="nameEl">Foydalanuvchi</div>
+        <div class="header-sub">UC Earning Bot</div>
+      </div>
+    </div>
+    <div style="font-size:22px">🎮</div>
+  </div>
+  <div class="balance-card">
+    <div class="balance-icon">💰</div>
+    <div>
+      <div class="balance-label">Balans</div>
+      <div>
+        <span class="balance-value" id="balanceEl">0</span>
+        <span class="balance-uc">Uc</span>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- NAV -->
+<nav class="nav">
+  <button class="nav-btn active" onclick="showPage('games')" id="nav-games">
+    <span>🎮</span>O'yinlar
+  </button>
+  <button class="nav-btn" onclick="showPage('slot')" id="nav-slot">
+    <span>🎰</span>Baraban
+  </button>
+  <button class="nav-btn" onclick="showPage('chest')" id="nav-chest">
+    <span>📦</span>Sandiq
+  </button>
+  <button class="nav-btn" onclick="showPage('uctop')" id="nav-uctop">
+    <span>🔢</span>UC Top
+  </button>
+  <button class="nav-btn" onclick="showPage('withdraw')" id="nav-withdraw">
+    <span>💸</span>Yechish
+  </button>
+</nav>
+
+<!-- ════ PAGE: GAMES ════ -->
+<div class="page active" id="page-games">
+  <div class="section-title">🎮 O'yinlar</div>
+  <div class="games-grid">
+    <div class="game-card" onclick="showPage('slot')">
+      <div class="icon">🎰</div>
+      <div class="name">Baraban</div>
+      <div class="desc">3 bir xil belgi — yut!</div>
+      <div class="reward">+50 Uc</div>
+    </div>
+    <div class="game-card" onclick="showPage('chest')">
+      <div class="icon">📦</div>
+      <div class="name">Sandiq</div>
+      <div class="desc">Har 4 soatda 1 ta bepul</div>
+      <div class="reward">5-100 Uc</div>
+    </div>
+    <div class="game-card" onclick="showPage('uctop')">
+      <div class="icon">🔢</div>
+      <div class="name">UC Top</div>
+      <div class="desc">Ko'p yoki oz? Taxmin qil</div>
+      <div class="reward">+30 Uc</div>
+    </div>
+    <div class="game-card" onclick="showPage('withdraw')">
+      <div class="icon">💸</div>
+      <div class="name">Pul yechish</div>
+      <div class="desc">PayNet yoki Click</div>
+      <div class="reward">Tez va oson</div>
+    </div>
+  </div>
+  <!-- Leaderboard -->
+  <div class="card" style="margin-top:20px">
+    <div class="card-title">🏆 Top o'yinchilar</div>
+    <div id="leaderboard-list">
+      <div style="color:var(--muted);font-size:13px;text-align:center;padding:12px">Yuklanmoqda...</div>
+    </div>
+  </div>
+</div>
+
+<!-- ════ PAGE: SLOT ════ -->
+<div class="page" id="page-slot">
+  <div class="section-title">🎰 Baraban</div>
+  <div class="card">
+    <div class="slot-machine">
+      <div class="slot-reels">
+        <div class="reel" id="r1"><span id="r1s">🍋</span></div>
+        <div class="reel" id="r2"><span id="r2s">🍒</span></div>
+        <div class="reel" id="r3"><span id="r3s">🍇</span></div>
+      </div>
+      <div class="slot-result" id="slot-result">Aylantirib ko'ring!</div>
+      <button class="spin-btn" id="spin-btn" onclick="doSpin()">
+        🎰 Aylantirish
+      </button>
+      <div class="spin-cost" id="spin-cost-info"></div>
+    </div>
+  </div>
+  <div class="card">
+    <div class="card-title">💎 Mukofotlar jadvali</div>
+    <div class="paytable" id="paytable"></div>
+  </div>
+</div>
+
+<!-- ════ PAGE: CHEST ════ -->
+<div class="page" id="page-chest">
+  <div class="section-title">📦 Kunlik Sandiq</div>
+  <div class="card">
+    <div class="chest-area">
+      <div class="chest-img" id="chest-emoji" onclick="openChest()">📦</div>
+      <div class="chest-info">
+        <div class="chest-desc" id="chest-desc">Sandiqni bosing va sovg'a oling!</div>
+        <div class="chest-timer" id="chest-timer"></div>
+        <div class="progress-bar" id="chest-progress-bar" style="display:none">
+          <div class="progress-fill" id="chest-progress-fill" style="width:0%"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="card">
+    <div class="card-title">ℹ️ Qoidalar</div>
+    <p style="font-size:13px;color:var(--muted);line-height:1.7">
+      📦 <b>Har 4 soatda</b> bitta bepul sandiq ochish mumkin.<br>
+      🎁 Sandiqdan <b>5 dan 100 gacha</b> Uc olishingiz mumkin.<br>
+      🍀 Omad tilaymiz!
+    </p>
+  </div>
+</div>
+
+<!-- ════ PAGE: UC TOP ════ -->
+<div class="page" id="page-uctop">
+  <div class="section-title">🔢 UC Top</div>
+  <div class="card">
+    <div class="uctop-game">
+      <div style="font-size:13px;color:var(--muted)">Navbatdagi son</div>
+      <div class="uctop-number" id="uctop-num">?</div>
+      <div style="display:flex;align-items:center;justify-content:center;gap:8px">
+        <div class="streak-badge" id="streak-badge">🔥 Streak: 0</div>
+      </div>
+
+      <div class="uctop-target" style="margin-top:16px">
+        <div>
+          <div class="uctop-target-label">Avvalgi son</div>
+          <div class="uctop-target-value" id="prev-num">—</div>
+        </div>
+        <div style="text-align:right">
+          <div class="uctop-target-label">To'g'ri javoblar</div>
+          <div class="uctop-target-value" id="correct-count">0</div>
+        </div>
+      </div>
+
+      <div id="uctop-result-area"></div>
+
+      <div class="uctop-guess-btns">
+        <button class="guess-btn guess-up" id="btn-up" onclick="makeGuess('up')">
+          ⬆️ Ko'p
+        </button>
+        <button class="guess-btn guess-down" id="btn-down" onclick="makeGuess('down')">
+          ⬇️ Oz
+        </button>
+      </div>
+      <div style="font-size:12px;color:var(--muted);margin-top:10px;text-align:center">
+        To'g'ri javob → <b style="color:var(--gold)">+30 Uc</b> &nbsp;|&nbsp; Xato → <b style="color:var(--red)">-10 Uc</b>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ════ PAGE: WITHDRAW ════ -->
+<div class="page" id="page-withdraw">
+  <div class="withdraw-balance">
+    <div class="wbal-label">Joriy balans</div>
+    <div>
+      <span class="wbal-value" id="w-balance">0</span>
+      <span class="wbal-uc"> Uc</span>
+    </div>
+  </div>
+
+  <div class="method-tabs">
+    <div class="method-tab active" id="tab-paynet" onclick="setMethod('paynet')">
+      📱 PayNet
+    </div>
+    <div class="method-tab" id="tab-click" onclick="setMethod('click')">
+      💳 Click
+    </div>
+  </div>
+
+  <div class="card">
+    <div id="method-paynet">
+      <div class="form-group">
+        <label class="form-label">📱 PayNet ID (8 raqam)</label>
+        <input class="form-input" id="paynet-id" type="number"
+               placeholder="12345678" maxlength="8"/>
+      </div>
+      <div class="form-group">
+        <label class="form-label">💰 Miqdor (Uc)</label>
+        <input class="form-input" id="paynet-amount" type="number"
+               placeholder="Misol: 5000"/>
+      </div>
+    </div>
+    <div id="method-click" style="display:none">
+      <div class="form-group">
+        <label class="form-label">💳 Click karta raqami (16 raqam)</label>
+        <input class="form-input" id="click-card" type="number"
+               placeholder="8600123456781234" maxlength="16"/>
+      </div>
+      <div class="form-group">
+        <label class="form-label">💰 Miqdor (Uc)</label>
+        <input class="form-input" id="click-amount" type="number"
+               placeholder="Misol: 5000"/>
+      </div>
+    </div>
+    <button class="submit-btn" id="withdraw-btn" onclick="doWithdraw()">
+      📤 So'rov yuborish
+    </button>
+    <div class="min-info" id="min-info">Minimal yechish: <b id="min-val">1000</b> Uc</div>
+  </div>
+</div>
+
+<!-- TOAST -->
+<div class="toast" id="toast"></div>
+
+<script>
+// ══════════════════════════════════════════
+//  TELEGRAM WEBAPP INIT
+// ══════════════════════════════════════════
+const tg = window.Telegram?.WebApp;
+if(tg){
+  tg.ready();
+  tg.expand();
+  tg.setHeaderColor('#0f0c1a');
+  tg.setBackgroundColor('#0f0c1a');
+}
+
+// ── State ──────────────────────────────────
+const state = {
+  balance:  parseFloat(tg?.initDataUnsafe?.user ? 0 : 0),
+  minWithdraw: 1000,
+  firstName: tg?.initDataUnsafe?.user?.first_name || 'Foydalanuvchi',
+  userId:    tg?.initDataUnsafe?.user?.id || 0,
+  // Slot
+  slotCost: 10,
+  slotItems:['🍒','🍋','🍇','🍉','⭐','💎','🔔','7️⃣'],
+  slotPayouts:{
+    '🍒🍒🍒':15,'🍋🍋🍋':20,'🍇🍇🍇':25,
+    '🍉🍉🍉':30,'⭐⭐⭐':50,'🔔🔔🔔':75,'💎💎💎':100,'7️⃣7️⃣7️⃣':200,
+    'pair':5
+  },
+  spinning: false,
+  // Chest
+  chestCooldown: 4*60*60*1000, // 4 soat
+  lastChest: parseInt(localStorage.getItem('lastChest')||'0'),
+  // UC Top
+  uctopCurrent: Math.floor(Math.random()*900)+100,
+  uctopPrev: null,
+  uctopStreak: parseInt(localStorage.getItem('uctopStreak')||'0'),
+  uctopCorrect: parseInt(localStorage.getItem('uctopCorrect')||'0'),
+  waiting: false,
+  // Withdraw
+  withdrawMethod: 'paynet',
+  // Leaderboard (demo)
+  leaderboard: [],
+};
+
+// ── Init ───────────────────────────────────
+document.getElementById('nameEl').textContent = state.firstName;
+document.getElementById('avatarEl').textContent = state.firstName[0]?.toUpperCase()||'U';
+
+// Botdan balans olish (initData orqali)
+function initBalance(){
+  const raw = tg?.initDataUnsafe?.start_param;
+  // Bot server bilan integratsiya qilganda shu yerga API so'rov qo'shing
+  // Hozircha localStorage dan olinadi
+  const saved = parseFloat(localStorage.getItem('uc_balance')||'0');
+  state.balance = saved;
+  updateBalanceUI();
+  updateMinInfo();
+  buildLeaderboard();
+  document.getElementById('streak-badge').textContent = `🔥 Streak: ${state.uctopStreak}`;
+  document.getElementById('correct-count').textContent = state.uctopCorrect;
+  // UC Top birinchi son
+  showUctopNum();
+}
+
+function updateBalanceUI(){
+  document.getElementById('balanceEl').textContent = Math.floor(state.balance).toLocaleString();
+  document.getElementById('w-balance').textContent = Math.floor(state.balance).toLocaleString();
+  localStorage.setItem('uc_balance', state.balance);
+}
+
+function saveBalance(){
+  localStorage.setItem('uc_balance', state.balance);
+  // Bot bilan sinxronlash uchun (server deploy qilinganda)
+  if(tg && tg.sendData){
+    try{
+      // Bot ga balans yangilanishini xabar qilish
+      // tg.sendData(JSON.stringify({type:'balance_update',balance:state.balance}));
+    }catch(e){}
+  }
+}
+
+// ── Toast ──────────────────────────────────
+function showToast(msg, type='success', dur=2500){
+  const t = document.getElementById('toast');
+  t.className = `toast ${type}`;
+  t.textContent = msg;
+  t.classList.add('show');
+  setTimeout(()=>t.classList.remove('show'), dur);
+}
+
+function spawnCoin(x, y){
+  const el = document.createElement('div');
+  el.className = 'coin-anim';
+  el.textContent = '💰';
+  el.style.left = x+'px';
+  el.style.top  = y+'px';
+  document.body.appendChild(el);
+  setTimeout(()=>el.remove(), 1000);
+}
+
+// ── Nav ────────────────────────────────────
+function showPage(id){
+  document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
+  document.querySelectorAll('.nav-btn').forEach(b=>b.classList.remove('active'));
+  document.getElementById('page-'+id).classList.add('active');
+  document.getElementById('nav-'+id).classList.add('active');
+  if(id==='chest') updateChestUI();
+  if(id==='withdraw') updateMinInfo();
+}
+
+// ══════════════════════════════════════════
+//  SLOT MACHINE
+// ══════════════════════════════════════════
+function buildPaytable(){
+  const items = state.slotPayouts;
+  const el = document.getElementById('paytable');
+  el.innerHTML = '';
+  const rows = [
+    ['7️⃣7️⃣7️⃣','200 Uc'],['💎💎💎','100 Uc'],['🔔🔔🔔','75 Uc'],
+    ['⭐⭐⭐','50 Uc'],['🍉🍉🍉','30 Uc'],['🍇🍇🍇','25 Uc'],
+    ['🍋🍋🍋','20 Uc'],['🍒🍒🍒','15 Uc'],['Juft','5 Uc'],
+  ];
+  rows.forEach(([icons,amount])=>{
+    el.innerHTML += `<div class="pay-row">
+      <span class="pay-icons">${icons}</span>
+      <span class="pay-amount">${amount}</span>
+    </div>`;
+  });
+}
+
+function updateSpinCost(){
+  document.getElementById('spin-cost-info').textContent =
+    `Narx: ${state.slotCost} Uc | Balansingiz: ${Math.floor(state.balance)} Uc`;
+}
+
+async function doSpin(){
+  if(state.spinning) return;
+  if(state.balance < state.slotCost){
+    showToast(`❌ Balans yetarli emas! Kerak: ${state.slotCost} Uc`, 'error');
+    return;
+  }
+  state.spinning = true;
+  state.balance -= state.slotCost;
+  updateBalanceUI();
+
+  const btn = document.getElementById('spin-btn');
+  btn.disabled = true;
+  btn.textContent = '⏳ Aylanmoqda...';
+
+  const reels = ['r1s','r2s','r3s'];
+  const reel_els = ['r1','r2','r3'];
+  const items = state.slotItems;
+
+  // Animate
+  reel_els.forEach(r=>document.getElementById(r).classList.add('spinning','win'));
+  reel_els.forEach(r=>document.getElementById(r).classList.remove('win'));
+  reel_els.forEach(r=>document.getElementById(r).classList.add('spinning'));
+
+  const result = [];
+  for(let i=0;i<3;i++){
+    await new Promise(r=>setTimeout(r, 300+i*200));
+    const sym = items[Math.floor(Math.random()*items.length)];
+    result.push(sym);
+    document.getElementById(reels[i]).textContent = sym;
+    document.getElementById(reel_els[i]).classList.remove('spinning');
+  }
+
+  // Calculate win
+  let win = 0;
+  const key = result.join('');
+  if(state.slotPayouts[key]){
+    win = state.slotPayouts[key];
+    result.forEach((_,i)=>document.getElementById(reel_els[i]).classList.add('win'));
+  } else {
+    // Check pair
+    const counts = {};
+    result.forEach(s=>{counts[s]=(counts[s]||0)+1;});
+    const hasPair = Object.values(counts).some(v=>v>=2);
+    if(hasPair) win = state.slotPayouts['pair'];
+  }
+
+  const resultEl = document.getElementById('slot-result');
+  if(win > 0){
+    state.balance += win;
+    resultEl.innerHTML = `🎉 <span style="color:var(--gold)">+${win} Uc yutdingiz!</span>`;
+    showToast(`🎉 +${win} Uc! Tabriklaymiz!`, 'gold');
+    spawnCoin(window.innerWidth/2-14, 200);
+    if(tg?.HapticFeedback) tg.HapticFeedback.impactOccurred('medium');
+  } else {
+    resultEl.innerHTML = `<span style="color:var(--muted)">Omad kelmadi. Qaytadan urinib ko'ring!</span>`;
+    if(tg?.HapticFeedback) tg.HapticFeedback.impactOccurred('light');
+  }
+
+  updateBalanceUI();
+  saveBalance();
+
+  setTimeout(()=>{
+    btn.disabled = false;
+    btn.textContent = '🎰 Aylantirish';
+    state.spinning = false;
+    updateSpinCost();
+  }, 600);
+}
+
+// ══════════════════════════════════════════
+//  SANDIQ
+// ══════════════════════════════════════════
+function updateChestUI(){
+  const now = Date.now();
+  const diff = state.chestCooldown - (now - state.lastChest);
+  const chestEl   = document.getElementById('chest-emoji');
+  const descEl    = document.getElementById('chest-desc');
+  const timerEl   = document.getElementById('chest-timer');
+  const barEl     = document.getElementById('chest-progress-bar');
+  const fillEl    = document.getElementById('chest-progress-fill');
+
+  if(state.lastChest === 0 || diff <= 0){
+    chestEl.textContent  = '📦';
+    descEl.textContent   = '✅ Sandiq tayyor! Bosing va sovg'a oling!';
+    timerEl.textContent  = '';
+    barEl.style.display  = 'none';
+    chestEl.style.cursor = 'pointer';
+  } else {
+    chestEl.textContent  = '🔒';
+    chestEl.style.cursor = 'default';
+    const pct = Math.round((1 - diff/state.chestCooldown)*100);
+    const h = Math.floor(diff/3600000);
+    const m = Math.floor((diff%3600000)/60000);
+    const s = Math.floor((diff%60000)/1000);
+    timerEl.textContent  = `${String(h).padStart(2,'0')}:${String(m).padStart(2,'0')}:${String(s).padStart(2,'0')}`;
+    descEl.textContent   = '⏳ Keyingi sandiqgacha:';
+    barEl.style.display  = 'block';
+    fillEl.style.width   = pct+'%';
+  }
+}
+
+function openChest(){
+  const now  = Date.now();
+  const diff = state.chestCooldown - (now - state.lastChest);
+  if(state.lastChest > 0 && diff > 0){
+    showToast('⏳ Hali vaqt kelgani yo\'q!', 'error');
+    return;
+  }
+  // Random prize
+  const prizes = [5,5,5,10,10,10,10,15,15,20,20,25,30,40,50,75,100];
+  const prize  = prizes[Math.floor(Math.random()*prizes.length)];
+
+  state.lastChest = now;
+  localStorage.setItem('lastChest', now);
+  state.balance += prize;
+  updateBalanceUI();
+  saveBalance();
+
+  const chestEl = document.getElementById('chest-emoji');
+  chestEl.textContent = '🎁';
+  chestEl.classList.add('chest-open');
+  setTimeout(()=>{
+    chestEl.classList.remove('chest-open');
+    updateChestUI();
+  }, 500);
+
+  showToast(`🎁 Sandiqdan +${prize} Uc oldingiz!`, 'gold', 3000);
+  spawnCoin(window.innerWidth/2-14, 300);
+  if(tg?.HapticFeedback) tg.HapticFeedback.notificationOccurred('success');
+}
+
+// Chest timer interval
+setInterval(()=>{
+  const page = document.getElementById('page-chest');
+  if(page.classList.contains('active')) updateChestUI();
+}, 1000);
+
+// ══════════════════════════════════════════
+//  UC TOP
+// ══════════════════════════════════════════
+function showUctopNum(){
+  state.uctopCurrent = Math.floor(Math.random()*900)+100;
+  const el = document.getElementById('uctop-num');
+  el.style.opacity = '0';
+  setTimeout(()=>{
+    el.textContent = '?';
+    el.style.opacity = '1';
+  },150);
+}
+
+function makeGuess(dir){
+  if(state.waiting) return;
+  state.waiting = true;
+
+  document.getElementById('btn-up').disabled   = true;
+  document.getElementById('btn-down').disabled = true;
+
+  const next = Math.floor(Math.random()*900)+100;
+  const prev = state.uctopCurrent;
+  const numEl = document.getElementById('uctop-num');
+
+  // Reveal current
+  numEl.textContent = prev;
+
+  let correct = false;
+  if(dir === 'up'   && next >= prev) correct = true;
+  if(dir === 'down' && next <= prev) correct = true;
+  if(next === prev) correct = true; // tie = correct
+
+  const resultArea = document.getElementById('uctop-result-area');
+
+  setTimeout(()=>{
+    if(correct){
+      const rew = 30;
+      state.balance    += rew;
+      state.uctopStreak+= 1;
+      state.uctopCorrect+=1;
+      localStorage.setItem('uctopStreak',  state.uctopStreak);
+      localStorage.setItem('uctopCorrect', state.uctopCorrect);
+      updateBalanceUI();
+      saveBalance();
+      resultArea.innerHTML = `<div class="uctop-result win">✅ To'g'ri! Keyingi son: <b>${next}</b><br>+${rew} Uc qo'shildi!</div>`;
+      showToast(`✅ To'g'ri! +${rew} Uc`, 'gold');
+      spawnCoin(window.innerWidth/2-14, 300);
+      if(tg?.HapticFeedback) tg.HapticFeedback.notificationOccurred('success');
+    } else {
+      const pen = 10;
+      state.balance     = Math.max(0, state.balance - pen);
+      state.uctopStreak = 0;
+      localStorage.setItem('uctopStreak', '0');
+      updateBalanceUI();
+      saveBalance();
+      resultArea.innerHTML = `<div class="uctop-result lose">❌ Xato! Keyingi son: <b>${next}</b><br>-${pen} Uc ayirildi.</div>`;
+      showToast(`❌ Xato! -${pen} Uc`, 'error');
+      if(tg?.HapticFeedback) tg.HapticFeedback.notificationOccurred('error');
+    }
+    document.getElementById('streak-badge').textContent  = `🔥 Streak: ${state.uctopStreak}`;
+    document.getElementById('correct-count').textContent = state.uctopCorrect;
+    document.getElementById('prev-num').textContent      = prev;
+    state.uctopCurrent = next;
+    state.uctopPrev    = prev;
+
+    setTimeout(()=>{
+      resultArea.innerHTML = '';
+      numEl.textContent    = '?';
+      document.getElementById('btn-up').disabled   = false;
+      document.getElementById('btn-down').disabled = false;
+      state.waiting = false;
+    }, 1800);
+  }, 800);
+}
+
+// ══════════════════════════════════════════
+//  WITHDRAW
+// ══════════════════════════════════════════
+function setMethod(m){
+  state.withdrawMethod = m;
+  document.getElementById('tab-paynet').classList.toggle('active', m==='paynet');
+  document.getElementById('tab-click').classList.toggle('active',  m==='click');
+  document.getElementById('method-paynet').style.display = m==='paynet'?'block':'none';
+  document.getElementById('method-click').style.display  = m==='click' ?'block':'none';
+}
+
+function updateMinInfo(){
+  document.getElementById('min-val').textContent = Math.floor(state.minWithdraw).toLocaleString();
+}
+
+function doWithdraw(){
+  const btn = document.getElementById('withdraw-btn');
+  let number = '', amount = 0;
+
+  if(state.withdrawMethod === 'paynet'){
+    number = document.getElementById('paynet-id').value.trim();
+    amount = parseFloat(document.getElementById('paynet-amount').value)||0;
+    if(number.length !== 8){
+      showToast('❌ PayNet ID 8 raqam bo\'lishi kerak!', 'error');
+      return;
+    }
+  } else {
+    number = document.getElementById('click-card').value.trim();
+    amount = parseFloat(document.getElementById('click-amount').value)||0;
+    if(number.length !== 16){
+      showToast('❌ Karta raqami 16 raqam bo\'lishi kerak!', 'error');
+      return;
+    }
+  }
+
+  if(amount < state.minWithdraw){
+    showToast(`❌ Minimal: ${state.minWithdraw} Uc!`, 'error');
+    return;
+  }
+  if(state.balance < amount){
+    showToast('❌ Balans yetarli emas!', 'error');
+    return;
+  }
+
+  btn.disabled = true;
+  btn.textContent = '⏳ Yuborilmoqda...';
+
+  // Bot ga yuborish
+  if(tg && tg.sendData){
+    try{
+      tg.sendData(JSON.stringify({
+        type:   'withdraw',
+        method: state.withdrawMethod,
+        number: number,
+        amount: amount,
+        uid:    state.userId,
+      }));
+    } catch(e){
+      // sendData faqat bot orqali ochilganda ishlaydi
+      log('sendData failed:', e);
+    }
+  }
+
+  // Balansdan ayirish (optimistic)
+  state.balance -= amount;
+  updateBalanceUI();
+  saveBalance();
+
+  showToast('✅ So\'rov yuborildi! 24 soat ichida to\'lanadi.', 'success', 3500);
+  if(tg?.HapticFeedback) tg.HapticFeedback.notificationOccurred('success');
+
+  setTimeout(()=>{
+    btn.disabled    = false;
+    btn.textContent = '📤 So\'rov yuborish';
+  }, 3000);
+}
+
+// ══════════════════════════════════════════
+//  LEADERBOARD (demo)
+// ══════════════════════════════════════════
+function buildLeaderboard(){
+  const demos = [
+    {name:'Alisher',  bal:4200},
+    {name:'Jasur',    bal:3100},
+    {name:'Dilorom',  bal:2850},
+    {name:'Sardor',   bal:2200},
+    {name:'Nilufar',  bal:1980},
+    {name:state.firstName, bal:Math.floor(state.balance)},
+  ].sort((a,b)=>b.bal-a.bal).slice(0,6);
+
+  const medals = ['rank-1','rank-2','rank-3','rank-n','rank-n','rank-n'];
+  const icons  = ['🥇','🥈','🥉','4','5','6'];
+  const el     = document.getElementById('leaderboard-list');
+  el.innerHTML = demos.map((u,i)=>`
+    <div class="leader-item">
+      <div class="leader-rank ${medals[i]}">${icons[i]}</div>
+      <div class="leader-name">${u.name}</div>
+      <div class="leader-bal">${u.bal.toLocaleString()} Uc</div>
+    </div>
+  `).join('');
+}
+
+// ══════════════════════════════════════════
+//  STARTUP
+// ══════════════════════════════════════════
+buildPaytable();
+updateSpinCost();
+initBalance();
+updateChestUI();
+</script>
+</body>
+</html>
